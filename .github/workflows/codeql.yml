@@ -30,6 +30,7 @@ jobs:
     runs-on: ${{ (matrix.language == 'swift' && 'macos-latest') || 'ubuntu-latest' }}
     permissions:
       # required for all workflows
+      id-token: write
       security-events: write
 
       # required to fetch internal or private CodeQL packs
