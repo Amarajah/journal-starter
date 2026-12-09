@@ -3,7 +3,8 @@ import os
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request, Response
+from starlette.middleware.base import RequestResponseEndpoint
 
 from api.config import get_settings
 from api.logging_config import configure_logging
@@ -33,6 +34,15 @@ app = FastAPI(
     description="A simple journal API for tracking daily work, struggles, and intentions",
     lifespan=lifespan,
 )
+
+
+@app.middleware("http")
+async def add_hsts_header(request: Request, call_next: RequestResponseEndpoint) -> Response:
+    response = await call_next(request)
+    response.headers["Strict-Transport-Security"] = "max-age=31536000"
+    return response
+
+
 app.include_router(journal_router)
 setup_telemetry(app)
 
